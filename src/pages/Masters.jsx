@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import {
-  Alert, Box, Button, Container, Grid, InputAdornment, MenuItem, Skeleton, Stack,
+  Alert, Box, Button, Container, InputAdornment, MenuItem, Skeleton, Stack,
   TextField, Typography,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
@@ -14,6 +14,8 @@ import MasterCard from "../components/MasterCard";
 import EmptyState from "../components/EmptyState";
 import { distanceKm, getCurrentPosition, masterLatLng } from "../components/map/mapUtils";
 
+const PAGE = 24; // bir dəfəyə göstərilən usta sayı
+
 export default function Masters() {
   const [params, setParams] = useSearchParams();
   const category = params.get("kateqoriya") || "";
@@ -24,6 +26,7 @@ export default function Masters() {
   const [masters, setMasters] = useState(null);
   const [error, setError] = useState("");
   const [userPosition, setUserPosition] = useState(null);
+  const [limit, setLimit] = useState(PAGE);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
 
@@ -45,6 +48,7 @@ export default function Masters() {
   useEffect(() => {
     let cancelled = false;
     setMasters(null);
+    setLimit(PAGE);
     setError("");
     api
       .get("/api/master", { params: { search: q || undefined, category: category || undefined, city: city || undefined } })
@@ -83,18 +87,15 @@ export default function Masters() {
     return list;
   }, [masters, userPosition]);
 
+  const shown = rows.slice(0, limit);
   const hasFilters = q || category || city;
 
   const list = (
     <>
       {masters === null ? (
-        <Grid container spacing={2}>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <Grid item xs={12} sm={6} md={4} key={i}>
-              <Skeleton variant="rounded" height={200} />
-            </Grid>
-          ))}
-        </Grid>
+        <Stack spacing={1.5}>
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={120} />)}
+        </Stack>
       ) : rows.length === 0 ? (
         <EmptyState
           icon={<EngineeringOutlinedIcon />}
@@ -103,13 +104,24 @@ export default function Masters() {
           action={hasFilters && <Button variant="outlined" onClick={() => { setSearch(""); setParams({}); }}>Filtrləri sıfırla</Button>}
         />
       ) : (
-        <Grid container spacing={2}>
-          {rows.map(({ master, distance }) => (
-            <Grid item xs={12} sm={6} md={4} key={master._id}>
+        <Stack spacing={1.5}>
+          {shown.map(({ master, distance }, i) => (
+            <Fragment key={master._id}>
+              {master.isDemo && !shown[i - 1]?.master.isDemo && (
+                <Box sx={{ pt: i ? 3 : 0 }}>
+                  <Typography variant="h6" component="h2">Nümunə profillər</Typography>
+                  <Typography variant="body2" color="text.secondary">Real usta deyillər: usta səhifəsinin necə göründüyünü göstərirlər.</Typography>
+                </Box>
+              )}
               <MasterCard master={master} distance={distance} />
-            </Grid>
+            </Fragment>
           ))}
-        </Grid>
+          {rows.length > limit && (
+            <Button variant="outlined" onClick={() => setLimit((n) => n + PAGE)} sx={{ alignSelf: "center" }}>
+              Daha {Math.min(PAGE, rows.length - limit)} usta göstər
+            </Button>
+          )}
+        </Stack>
       )}
     </>
   );
@@ -120,7 +132,7 @@ export default function Masters() {
         <Box>
           <Typography variant="h4">Ustalar</Typography>
           <Typography color="text.secondary">
-            {masters ? `${masters.filter((m) => !m.isDemo).length} usta tapıldı${masters.some((m) => m.isDemo) ? ` + ${masters.filter((m) => m.isDemo).length} nümunə` : ""}` : "Yüklənir..."}
+            {masters ? `${masters.filter((m) => !m.isDemo).length} usta tapıldı${masters.some((m) => m.isDemo) ? ` + ${masters.filter((m) => m.isDemo).length} nümunə` : ""}` : "Yüklənir…"}
             {userPosition && " · yaxınlığa görə sıralanıb"}
           </Typography>
         </Box>
@@ -152,7 +164,7 @@ export default function Masters() {
           disabled={locating}
           sx={{ flexShrink: 0, whiteSpace: "nowrap" }}
         >
-          {locating ? "Təyin edilir..." : userPosition ? "Yer yeniləndi" : "Yaxınımdakılar"}
+          {locating ? "Təyin edilir…" : userPosition ? "Yer yeniləndi" : "Yaxınımdakılar"}
         </Button>
       </Stack>
 

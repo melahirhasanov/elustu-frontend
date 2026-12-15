@@ -90,7 +90,7 @@ export function AdminOrders() {
   return (
     <Box>
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2 }}>
-        <SearchField value={q} onChange={setQ} placeholder="Müştəri, ünvan, təsvir..." />
+        <SearchField value={q} onChange={setQ} placeholder="Müştəri, ünvan, təsvir…" />
         <TextField select size="small" value={status} onChange={(e) => setStatus(e.target.value)} sx={{ width: 200 }} SelectProps={{ displayEmpty: true }}>
           <MenuItem value="">Bütün statuslar</MenuItem>
           {Object.entries(STATUS).map(([k, v]) => <MenuItem key={k} value={k}>{v.label}</MenuItem>)}
@@ -167,7 +167,7 @@ export function AdminCustomers() {
   return (
     <Box>
       <Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
-        <SearchField value={q} onChange={setQ} placeholder="Ad və ya email..." />
+        <SearchField value={q} onChange={setQ} placeholder="Ad və ya email…" />
         <Button variant="outlined" onClick={() => downloadCsv("musteriler", data.items, ["username", "email", "phoneNumber", "orders", "isBlocked"])}>CSV</Button>
       </Stack>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

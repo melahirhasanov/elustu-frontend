@@ -16,7 +16,7 @@ export default function CallButton({ peerId, peerName, online, iconOnly, ...prop
     startCall(String(peerId), peerName);
   };
 
-  const title = online === false ? "Hazırda oflayndır — zəng çatmaya bilər" : "Saytdan zəng et (nömrə paylaşılmır)";
+  const title = online === false ? "Hazırda oflayndır, zəng çatmaya bilər" : "Saytdan zəng et (nömrə paylaşılmır)";
 
   if (iconOnly) {
     return (

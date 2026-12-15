@@ -1,6 +1,9 @@
 // OpenFreeMap — pulsuz, açarsız vektor xəritə (OpenStreetMap məlumatları əsasında)
 export const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 export const MAP_STYLE_DARK = "https://tiles.openfreemap.org/styles/dark";
+// Xəritə qatları CSS dəyişənlərini oxumur: theme.js-dəki primary.main-in gündüz və gecə dəyərləri
+export const MAP_LINE = "#0B4F45";
+export const MAP_LINE_DARK = "#7FCDB9";
 
 // Bakı mərkəzi
 export const DEFAULT_VIEW = { longitude: 49.8671, latitude: 40.4093, zoom: 11 };

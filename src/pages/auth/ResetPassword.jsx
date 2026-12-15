@@ -41,7 +41,7 @@ export default function ResetPassword() {
           <TextField label="Yeni şifrə" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password" />
           <TextField label="Yeni şifrəni təkrarlayın" type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} required autoComplete="new-password" />
           <Button type="submit" variant="contained" size="large" disabled={saving}>
-            {saving ? "Saxlanılır..." : "Şifrəni yenilə"}
+            {saving ? "Saxlanılır…" : "Şifrəni yenilə"}
           </Button>
         </Stack>
       )}

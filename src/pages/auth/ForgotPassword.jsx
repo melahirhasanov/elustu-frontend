@@ -29,7 +29,7 @@ export default function ForgotPassword() {
         {status.text && <Alert severity={status.type}>{status.text}</Alert>}
         <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         <Button type="submit" variant="contained" size="large" disabled={sending}>
-          {sending ? "Göndərilir..." : "Bərpa linki göndər"}
+          {sending ? "Göndərilir…" : "Bərpa linki göndər"}
         </Button>
         <Link component={RouterLink} to="/giris" variant="body2" textAlign="center">Girişə qayıt</Link>
       </Stack>

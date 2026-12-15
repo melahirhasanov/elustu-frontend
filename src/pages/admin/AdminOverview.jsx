@@ -79,7 +79,7 @@ export default function AdminOverview({ onNavigate }) {
           <Card sx={{ p: 3, height: "100%" }}>
             <Typography variant="h6" gutterBottom>Platforma reytinqi</Typography>
             <Stack direction="row" spacing={1} alignItems="center">
-              <StarRoundedIcon sx={{ color: "secondary.main", fontSize: 40 }} />
+              <StarRoundedIcon sx={{ color: "surface.star", fontSize: 40 }} />
               <Typography variant="h3">{stats.reviews.count ? stats.reviews.average.toFixed(1) : "—"}</Typography>
             </Stack>
             <Typography color="text.secondary">{stats.reviews.count} rəyin ortası (yalnız tamamlanmış sifarişlərdən)</Typography>

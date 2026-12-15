@@ -20,9 +20,9 @@ function useTimer(startedAt) {
 }
 
 const STATE_TEXT = {
-  calling: "Zəng edilir...",
+  calling: "Zəng edilir…",
   ringing: "Gələn zəng",
-  connecting: "Qoşulur...",
+  connecting: "Qoşulur…",
 };
 
 function RoundButton({ color, onClick, children, label }) {
@@ -57,10 +57,10 @@ export default function CallOverlay({ call, onAccept, onReject, onHangup, onTogg
         bottom: { xs: 12, sm: 24 },
         width: { sm: 340 },
         p: 3,
-        borderRadius: 5,
+        borderRadius: 4,
         color: "#fff",
-        background: "linear-gradient(160deg, #0F766E 0%, #134E4A 100%)",
-        boxShadow: "0 24px 60px rgba(15,23,42,.35)",
+        bgcolor: "surface.brand",
+        boxShadow: "0 24px 60px rgba(16,28,24,.35)",
       }}
     >
       <Stack alignItems="center" spacing={1.5}>

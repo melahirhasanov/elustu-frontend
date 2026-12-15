@@ -341,7 +341,7 @@ export default function Messages() {
                       key={c.roomId}
                       selected={selected}
                       onClick={() => setActiveRoom(c.roomId)}
-                      sx={{ px: 2, py: 1.5, gap: 1.5, borderBottom: 1, borderColor: "divider", "&.Mui-selected": { bgcolor: "rgba(15,118,110,.08)" } }}
+                      sx={{ px: 2, py: 1.5, gap: 1.5, borderBottom: 1, borderColor: "divider", "&.Mui-selected": { bgcolor: "surface.tint" } }}
                     >
                       <Badge overlap="circular" variant="dot" invisible={!online} color="success" anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
                         <UserAvatar name={c.user?.name} src={c.user?.profileImage} size={46} />
@@ -388,7 +388,7 @@ export default function Messages() {
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography variant="subtitle1" noWrap>{active.user?.name}</Typography>
                   <Typography variant="caption" color={partnerTyping ? "primary.main" : partnerOnline ? "success.main" : "text.secondary"}>
-                    {partnerTyping ? "yazır..." : partnerOnline ? "onlayn" : "oflayn"}
+                    {partnerTyping ? "yazır…" : partnerOnline ? "onlayn" : "oflayn"}
                   </Typography>
                 </Box>
                 <CallButton iconOnly peerId={active.user._id} peerName={active.user.name} online={partnerOnline} />
@@ -425,8 +425,8 @@ export default function Messages() {
                               px: 1.75,
                               py: 1,
                               borderRadius: 3,
-                              borderBottomRightRadius: mine ? 6 : 24,
-                              borderBottomLeftRadius: mine ? 24 : 6,
+                              borderBottomRightRadius: mine ? "4px" : "12px",
+                              borderBottomLeftRadius: mine ? "12px" : "4px",
                               bgcolor: mine ? "primary.main" : "background.paper",
                               color: mine ? "primary.contrastText" : "text.primary",
                               border: mine ? "none" : 1,
@@ -463,7 +463,7 @@ export default function Messages() {
                 <Stack direction="row" spacing={1} alignItems="flex-end">
                   <TextField
                     inputRef={inputRef}
-                    placeholder="Mesaj yazın..."
+                    placeholder="Mesaj yazın…"
                     value={draft}
                     onChange={handleDraft}
                     onKeyDown={(e) => {
@@ -478,7 +478,7 @@ export default function Messages() {
                     sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: "background.default" } }}
                   />
                   <IconButton type="submit" color="primary" disabled={!draft.trim()} aria-label="Göndər"
-                    sx={{ bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark" }, "&.Mui-disabled": { bgcolor: "surface.muted", color: "#94A3B8" }, width: 42, height: 42 }}>
+                    sx={{ bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.light" }, "&.Mui-disabled": { bgcolor: "surface.muted", color: "text.secondary" }, width: 42, height: 42 }}>
                     <SendRoundedIcon fontSize="small" />
                   </IconButton>
                 </Stack>

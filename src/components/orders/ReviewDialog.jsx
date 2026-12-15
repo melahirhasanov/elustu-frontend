@@ -38,7 +38,7 @@ export default function ReviewDialog({ open, order, onClose, onDone }) {
             size="large"
             icon={<StarRoundedIcon fontSize="inherit" />}
             emptyIcon={<StarRoundedIcon fontSize="inherit" />}
-            sx={{ fontSize: 44, color: "secondary.main" }}
+            sx={{ fontSize: 44, color: "surface.star" }}
           />
           <Typography sx={{ fontWeight: 600 }}>{LABELS[hover !== -1 ? hover : rating]}</Typography>
           <TextField

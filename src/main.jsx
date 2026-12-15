@@ -11,7 +11,8 @@ import CallProvider from "./calls/CallProvider";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
-      <ThemeProvider theme={theme} defaultMode="system">
+      {/* noSsr: rejim ilk renderdə bəlli olsun, yoxsa gecə xəritəsi əvvəl gündüz üslubunu yükləyir */}
+      <ThemeProvider theme={theme} defaultMode="system" noSsr>
         <CssBaseline enableColorScheme />
         <BrowserRouter>
           <CallProvider>

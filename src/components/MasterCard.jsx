@@ -1,72 +1,63 @@
-import { Box, Button, Card, CardActionArea, Chip, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
-import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
-import NearMeOutlinedIcon from "@mui/icons-material/NearMeOutlined";
 import DemoChip from "./DemoChip";
 import UserAvatar from "./UserAvatar";
-import CategoryIcon from "./CategoryIcon";
-import { formatDistance } from "./map/mapUtils";
 import RatingBadge from "./RatingBadge";
+import WorkThumb from "./WorkThumb";
+import { formatDistance } from "./map/mapUtils";
+import { masterFacts, masterStatus } from "../utils/masters";
 
-export default function MasterCard({ master, distance, selected, onHover }) {
+// Siyahıda bir usta: solda kim olduğu, sağda gördüyü işlər. Bütün sətir profilə aparır.
+export default function MasterCard({ master, distance }) {
   const fullName = `${master.name} ${master.surname}`;
-  const dist = formatDistance(distance);
+  const place = [master.category, master.city, formatDistance(distance)].filter(Boolean).join(" · ");
+  const facts = masterFacts(master).join(" · ");
+  const status = master.isDemo ? null : masterStatus(master);
+  const works = master.works || [];
 
   return (
-    <Card
-      onMouseEnter={() => onHover?.(master._id)}
+    <Box
+      component="article"
       sx={{
-        transition: "border-color .15s, box-shadow .15s",
-        borderColor: selected ? "primary.main" : "divider",
-        boxShadow: selected ? "0 0 0 3px rgba(15,118,110,.12)" : "none",
-        "&:hover": { borderColor: "primary.light" },
+        position: "relative", display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { md: "center" }, gap: { xs: 2, md: 3 },
+        p: { xs: 2, md: 2.5 }, border: 1, borderColor: "divider", borderRadius: 3, bgcolor: "background.paper",
+        "&:hover": { borderColor: "primary.main" },
+        "&:focus-within": { borderColor: "primary.main" },
       }}
     >
-      <CardActionArea component={RouterLink} to={`/usta/${master._id}`} sx={{ p: 2 }}>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <UserAvatar name={fullName} src={master.profileImage} size={52} />
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="subtitle1" noWrap>
+      <Stack direction="row" spacing={2} sx={{ flex: 1, minWidth: 0 }}>
+        <UserAvatar name={fullName} src={master.profileImage} size={64} />
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography component="h2" sx={{ fontSize: 18, fontWeight: 600, lineHeight: 1.3, overflowWrap: "anywhere" }}>
+            <Box component={RouterLink} to={`/usta/${master._id}`} sx={{ color: "inherit", textDecoration: "none", "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "inherit" } }}>
               {fullName}
-            </Typography>
-            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: "primary.main" }}>
-              <CategoryIcon category={master.category} sx={{ fontSize: 18 }} />
-              <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
-                {master.category}
-              </Typography>
-            </Stack>
-            {master.isDemo ? <DemoChip /> : <RatingBadge master={master} />}
-          </Box>
-        </Stack>
-
-        <Stack direction="row" spacing={1} sx={{ mt: 1.5 }} flexWrap="wrap" useFlexGap>
-          <Chip size="small" icon={<PlaceOutlinedIcon />} label={master.city} variant="outlined" />
-          {dist && <Chip size="small" icon={<NearMeOutlinedIcon />} label={dist} color="primary" variant="outlined" />}
-          {master.experience > 0 && <Chip size="small" label={`${master.experience} il təcrübə`} variant="outlined" />}
-        </Stack>
-
-        {master.bio && (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 1.5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
-          >
-            {master.bio}
+            </Box>
           </Typography>
-        )}
-      </CardActionArea>
-      <Box sx={{ px: 2, pb: 2 }}>
-        <Button
-          component={RouterLink}
-          to={master.isDemo ? `/usta/${master._id}` : `/mesajlar?usta=${master._id}`}
-          variant={master.isDemo ? "outlined" : "contained"}
-          fullWidth
-          startIcon={master.isDemo ? undefined : <ChatBubbleOutlineIcon />}
-        >
-          {master.isDemo ? "Profilə bax" : "Mesaj yaz"}
+          <Typography variant="body2" color="text.secondary">{place}</Typography>
+          <Stack direction="row" alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.75, columnGap: 1.5, rowGap: 0.25 }}>
+            {master.isDemo ? <Box sx={{ position: "relative", zIndex: 1 }}><DemoChip /></Box> : <RatingBadge master={master} />}
+            {facts && <Typography variant="body2">{facts}</Typography>}
+          </Stack>
+          {status && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{status}</Typography>}
+          {master.bio && !master.isDemo && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: 560, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+              {master.bio}
+            </Typography>
+          )}
+        </Box>
+      </Stack>
+
+      {works.length > 0 && (
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(3, 1fr)", md: `repeat(${works.length}, 132px)` }, gap: 1, flexShrink: 0 }}>
+          {works.map((w) => <WorkThumb key={w.media} work={w} width={132} height={99} />)}
+        </Box>
+      )}
+
+      {!master.isDemo && (
+        <Button component={RouterLink} to={`/mesajlar?usta=${master._id}`} variant="outlined" sx={{ position: "relative", zIndex: 1, flexShrink: 0 }}>
+          Mesaj yaz
         </Button>
-      </Box>
-    </Card>
+      )}
+    </Box>
   );
 }

@@ -3,18 +3,17 @@ import {
   Box, Button, Chip, CircularProgress, Divider, IconButton, InputAdornment, List, ListItemButton, ListItemIcon,
   ListItemText, Paper, Stack, TextField, Typography,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import MyLocationIcon from "@mui/icons-material/MyLocation";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import HistoryIcon from "@mui/icons-material/History";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import api from "../../api/client";
 import CategoryIcon from "../CategoryIcon";
+import ProblemSearch from "./ProblemSearch";
 import { CATEGORIES, POPULAR_CATEGORIES, QUICK_AREAS } from "../../constants/data";
-import { matchCategories } from "../../utils/problemMatch";
+import { isTyping, matchCategories } from "../../utils/problemMatch";
 import { getCurrentPosition } from "../map/mapUtils";
 import { loadRecentPlaces } from "../../utils/recentPlaces";
 
@@ -41,13 +40,7 @@ function ServiceStep({ initialText, counts, onPick }) {
   const [text, setText] = useState(initialText || "");
   const [showAll, setShowAll] = useState(false);
   const matches = useMemo(() => matchCategories(text), [text]);
-  const typing = text.trim().length >= 2;
-
-  const countLabel = (c) => {
-    if (!counts) return null;
-    const n = counts[c] || 0;
-    return n ? `${n} aktiv usta` : "Hazırda aktiv usta yoxdur";
-  };
+  const typing = isTyping(text);
 
   const pick = (category) => onPick(category, typing ? text.trim() : "");
 
@@ -58,55 +51,7 @@ function ServiceStep({ initialText, counts, onPick }) {
       <Typography color="text.secondary" sx={{ mb: 2.5 }}>
         Problemi öz sözlərinizlə yazın, uyğun ustanı biz tapaq.
       </Typography>
-      <TextField
-        autoFocus
-        fullWidth
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && matches[0] && pick(matches[0].category)}
-        placeholder="Kombi işləmir, kran axır, işıq yanmır…"
-        inputProps={{ "aria-label": "Problemi yazın", maxLength: 200 }}
-        InputProps={{
-          startAdornment: <InputAdornment position="start"><SearchIcon color="primary" /></InputAdornment>,
-          endAdornment: text && (
-            <InputAdornment position="end">
-              <IconButton size="small" onClick={() => setText("")} aria-label="Təmizlə"><CloseIcon fontSize="small" /></IconButton>
-            </InputAdornment>
-          ),
-          sx: { borderRadius: 3, fontSize: 17, py: 0.5, bgcolor: "background.paper" },
-        }}
-      />
-
-      {typing ? (
-        <Box sx={{ mt: 1.5 }}>
-          {matches.length > 0 ? (
-            <>
-              <Typography variant="overline" color="text.secondary">Uyğun ustalar</Typography>
-              <List disablePadding sx={{ border: 1, borderColor: "divider", borderRadius: 3, overflow: "hidden" }}>
-                {matches.map(({ category, reason }, i) => (
-                  <ListItemButton key={category} onClick={() => pick(category)} divider={i < matches.length - 1} sx={{ py: 1.25 }}>
-                    <ListItemIcon sx={{ minWidth: 44 }}>
-                      <Box sx={{ width: 34, height: 34, borderRadius: 2, bgcolor: "surface.tint", color: "primary.main", display: "grid", placeItems: "center", "& svg": { fontSize: 20 } }}>
-                        <CategoryIcon category={category} />
-                      </Box>
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={category}
-                      secondary={[i === 0 && reason === "problem" ? "Ən uyğun" : null, countLabel(category)].filter(Boolean).join(" · ")}
-                      primaryTypographyProps={{ fontWeight: 600 }}
-                    />
-                    <ChevronRightIcon color="action" />
-                  </ListItemButton>
-                ))}
-              </List>
-            </>
-          ) : (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
-              Uyğun ixtisas tapılmadı. Başqa sözlə yazın və ya aşağıdan seçin.
-            </Typography>
-          )}
-        </Box>
-      ) : null}
+      <ProblemSearch text={text} onText={setText} matches={matches} counts={counts} onPick={pick} autoFocus />
 
       {(!typing || matches.length === 0) && (
         <Box sx={{ mt: 2.5 }}>
@@ -227,9 +172,9 @@ function LocationStep({ category, problem, onBack, onPick, onPickOnMap }) {
         startIcon={locating ? <CircularProgress size={20} color="inherit" /> : <MyLocationIcon />}
         onClick={locate}
         disabled={locating}
-        sx={{ py: 1.5, borderRadius: 3, fontSize: 16 }}
+        sx={{ py: 1.5, fontSize: 16 }}
       >
-        {locating ? "Yeriniz təyin edilir..." : "Yerimi avtomatik tap"}
+        {locating ? "Yeriniz təyin edilir…" : "Yerimi avtomatik tap"}
       </Button>
       {gpsError && <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.75 }}>{gpsError} Ünvanı aşağıda yaza bilərsiniz.</Typography>}
 
@@ -251,7 +196,7 @@ function LocationStep({ category, problem, onBack, onPick, onPickOnMap }) {
               <IconButton size="small" onClick={() => setQuery("")} aria-label="Təmizlə"><CloseIcon fontSize="small" /></IconButton>
             </InputAdornment>
           ) : null,
-          sx: { borderRadius: 3, bgcolor: "background.paper" },
+          sx: { bgcolor: "background.paper" },
         }}
       />
 
@@ -292,7 +237,7 @@ function LocationStep({ category, problem, onBack, onPick, onPickOnMap }) {
         )}
       </Box>
 
-      <Button fullWidth variant="outlined" startIcon={<MapOutlinedIcon />} onClick={onPickOnMap} sx={{ mt: 2.5, borderRadius: 3, py: 1.1 }}>
+      <Button fullWidth variant="outlined" startIcon={<MapOutlinedIcon />} onClick={onPickOnMap} sx={{ mt: 2.5, py: 1.1 }}>
         Xəritədə nöqtə seç
       </Button>
     </>
@@ -317,8 +262,8 @@ export default function FindWizard({ step, category, problem, counts, onPickCate
         key={step}
         elevation={0}
         sx={{
-          width: "100%", maxWidth: 580, p: { xs: 2.25, md: 4 }, borderRadius: 5,
-          border: 1, borderColor: "divider", boxShadow: "0 24px 60px rgba(15,23,42,.18)",
+          width: "100%", maxWidth: 580, p: { xs: 2.25, md: 4 }, borderRadius: 4,
+          border: 1, borderColor: "divider", boxShadow: "0 24px 60px rgba(16,28,24,.18)",
           animation: "wizardIn .28s ease",
           "@keyframes wizardIn": { from: { opacity: 0, transform: "translateY(12px)" }, to: { opacity: 1, transform: "none" } },
         }}

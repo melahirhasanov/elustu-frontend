@@ -26,9 +26,11 @@ import OrderDialog from "../components/orders/OrderDialog";
 import FindWizard from "../components/find/FindWizard";
 import { saveRecentPlace } from "../utils/recentPlaces";
 import useOnlineIds from "../hooks/useOnlineIds";
+import useIsDark from "../hooks/useIsDark";
 import { CATEGORIES } from "../constants/data";
+import { countAvailable } from "../utils/masters";
 import {
-  DEFAULT_VIEW, boundsOf, circlePolygon, distanceKm, getCurrentPosition, masterLatLng, spreadOverlaps,
+  DEFAULT_VIEW, MAP_LINE, MAP_LINE_DARK, boundsOf, circlePolygon, distanceKm, getCurrentPosition, masterLatLng, spreadOverlaps,
 } from "../components/map/mapUtils";
 
 const PANEL_WIDTH = 400;
@@ -53,6 +55,7 @@ function placeFromParams(params) {
  */
 export default function MapHome() {
   const theme = useTheme();
+  const mapLine = useIsDark() ? MAP_LINE_DARK : MAP_LINE;
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const mapRef = useRef(null);
   const onlineIds = useOnlineIds();
@@ -103,14 +106,7 @@ export default function MapHome() {
   const placeParams = (p) => ({ lat: p.lat.toFixed(5), lng: p.lng.toFixed(5), yer: p.title, menbe: p.source });
 
   // Sifariş qəbul edən ustaların ixtisas üzrə sayı (1-ci addımda göstərilir)
-  const counts = useMemo(() => {
-    if (!masters) return null;
-    const result = {};
-    masters.filter((m) => !m.isDemo && m.isAvailable !== false && !m.isBusy && masterLatLng(m)).forEach((m) => {
-      result[m.category] = (result[m.category] || 0) + 1;
-    });
-    return result;
-  }, [masters]);
+  const counts = useMemo(() => (masters ? countAvailable(masters) : null), [masters]);
 
   // 1) Filtr: ixtisas, yalnız aktiv və boş ustalar, düz xətt üzrə 20 km-ə qədər
   const candidates = useMemo(() => {
@@ -335,8 +331,8 @@ export default function MapHome() {
   );
 
   const countText = !masters
-    ? "Yüklənir..."
-    : `${rows.filter((r) => !r.master.isDemo).length} aktiv usta${rows.some((r) => r.master.isDemo) ? ` + ${rows.filter((r) => r.master.isDemo).length} nümunə` : ""} · ${MAX_DISTANCE_KM} km radius${road.loading ? " · hesablanır..." : ""}`;
+    ? "Yüklənir…"
+    : `${rows.filter((r) => !r.master.isDemo).length} aktiv usta${rows.some((r) => r.master.isDemo) ? ` + ${rows.filter((r) => r.master.isDemo).length} nümunə` : ""} · ${MAX_DISTANCE_KM} km radius${road.loading ? " · hesablanır…" : ""}`;
 
   // Sifariş formasına ötürülən ünvan: yalnız istifadəçinin özünün seçdiyi konkret ünvan
   const orderAddress = place && ["search", "recent"].includes(place.source) ? place.title : "";
@@ -348,8 +344,8 @@ export default function MapHome() {
         <BaseMap ref={mapRef} onLoad={() => setMapReady(true)} onClick={() => setSelectedId(null)} onMoveEnd={onMoveEnd}>
           {active && (
             <Source id="search-radius" type="geojson" data={radius}>
-              <Layer id="search-radius-fill" type="fill" paint={{ "fill-color": "#0F766E", "fill-opacity": 0.05 }} />
-              <Layer id="search-radius-line" type="line" paint={{ "line-color": "#0F766E", "line-width": 1.5, "line-opacity": 0.5, "line-dasharray": [3, 2] }} />
+              <Layer id="search-radius-fill" type="fill" paint={{ "fill-color": mapLine, "fill-opacity": 0.05 }} />
+              <Layer id="search-radius-line" type="line" paint={{ "line-color": mapLine, "line-width": 1.5, "line-opacity": 0.5, "line-dasharray": [3, 2] }} />
             </Source>
           )}
           {active && pins.map(({ master, pos, distance }) => (
@@ -358,7 +354,7 @@ export default function MapHome() {
               latitude={pos[0]}
               longitude={pos[1]}
               anchor="bottom"
-              style={{ zIndex: master._id === selectedId ? 10 : 1 }}
+              style={{ zIndex: master._id === selectedId ? 10 : master.isDemo ? 1 : 2 }}
               onClick={(e) => {
                 e.originalEvent.stopPropagation();
                 select(master._id);
@@ -401,11 +397,11 @@ export default function MapHome() {
       {pickMode && (
         <>
           <Box sx={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -100%)", zIndex: 3, pointerEvents: "none" }}>
-            <PlaceIcon sx={{ fontSize: 52, color: "secondary.main", filter: "drop-shadow(0 4px 5px rgba(0,0,0,.35))", display: "block" }} />
+            <PlaceIcon sx={{ fontSize: 52, color: "primary.main", filter: "drop-shadow(0 4px 5px rgba(0,0,0,.35))", display: "block" }} />
           </Box>
           <Paper sx={{
             position: "absolute", zIndex: 4, left: "50%", transform: "translateX(-50%)", bottom: { xs: 16, md: 32 },
-            width: "calc(100% - 24px)", maxWidth: 440, p: 2, borderRadius: 4, boxShadow: "0 16px 40px rgba(15,23,42,.22)",
+            width: "calc(100% - 24px)", maxWidth: 440, p: 2, borderRadius: 4, boxShadow: "0 16px 40px rgba(16,28,24,.22)",
           }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Usta hara gəlsin?</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Xəritəni sürüşdürüb pin-i lazım olan yerə gətirin.</Typography>
@@ -423,7 +419,7 @@ export default function MapHome() {
           startIcon={<TravelExploreIcon />}
           onClick={searchThisArea}
           sx={{
-            position: "absolute", zIndex: 4, borderRadius: 99, px: 2.5, boxShadow: "0 8px 24px rgba(15,23,42,.25)",
+            position: "absolute", zIndex: 4, borderRadius: 99, px: 2.5, boxShadow: "0 8px 24px rgba(16,28,24,.25)",
             top: { xs: 104, md: 20 },
             left: { xs: "50%", md: `calc(${PANEL_WIDTH + 16}px + (100% - ${PANEL_WIDTH + 16}px) / 2)` },
             transform: "translateX(-50%)", whiteSpace: "nowrap",
@@ -467,7 +463,7 @@ export default function MapHome() {
                 position: "absolute", zIndex: 2, top: 16, left: 16, width: PANEL_WIDTH,
                 bottom: expanded ? 16 : "auto", maxHeight: "calc(100% - 32px)",
                 display: "flex", flexDirection: "column", overflow: "hidden",
-                border: 1, borderColor: "divider", boxShadow: "0 12px 40px rgba(15,23,42,.14)",
+                border: 1, borderColor: "divider", boxShadow: "0 12px 40px rgba(16,28,24,.14)",
               }}
             >
               {!selected && (
@@ -478,7 +474,7 @@ export default function MapHome() {
                       <Tooltip title="Yeni axtarış">
                         <IconButton size="small" onClick={resetAll} aria-label="Yeni axtarış"><CloseIcon fontSize="small" /></IconButton>
                       </Tooltip>
-                      <Tooltip title={panelOpen ? "Siyahını gizlət — xəritə genişlənsin" : "Siyahını göstər"}>
+                      <Tooltip title={panelOpen ? "Siyahını gizlət, xəritə genişlənsin" : "Siyahını göstər"}>
                         <IconButton size="small" onClick={() => setPanelOpen((v) => !v)}>
                           {panelOpen ? <ChevronLeftIcon fontSize="small" /> : <FormatListBulletedIcon fontSize="small" />}
                         </IconButton>
@@ -498,7 +494,7 @@ export default function MapHome() {
       ) : (
         /* MOBİL: yuxarıda xülasə kartı, aşağıda sürüşən siyahı */
         <>
-          <Paper sx={{ position: "absolute", top: 12, left: 12, right: 12, zIndex: 2, p: 0.5, borderRadius: 3, boxShadow: "0 6px 20px rgba(15,23,42,.15)" }}>
+          <Paper sx={{ position: "absolute", top: 12, left: 12, right: 12, zIndex: 2, p: 0.5, borderRadius: 3, boxShadow: "0 6px 20px rgba(16,28,24,.15)" }}>
             <Stack direction="row" alignItems="center">
               <Box sx={{ flex: 1, minWidth: 0 }}>{summary}</Box>
               <IconButton size="small" onClick={resetAll} aria-label="Yeni axtarış" sx={{ mx: 0.5 }}><CloseIcon fontSize="small" /></IconButton>
@@ -507,7 +503,7 @@ export default function MapHome() {
           <Paper
             sx={{
               position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 3,
-              borderRadius: "22px 22px 0 0", boxShadow: "0 -8px 30px rgba(15,23,42,.15)",
+              borderRadius: "22px 22px 0 0", boxShadow: "0 -8px 30px rgba(16,28,24,.15)",
               maxHeight: selected ? "78%" : sheetExpanded ? "70%" : 168,
               display: "flex", flexDirection: "column", transition: "max-height .25s ease",
             }}

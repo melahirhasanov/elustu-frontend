@@ -44,7 +44,7 @@ export default function PhotoEditor({ name, src, size = 112, sx, onChange }) {
   return (
     <Box sx={{ width: "fit-content", textAlign: "center", ...sx }}>
       <Box sx={{ position: "relative", width: size, mx: "auto" }}>
-        <UserAvatar name={name} src={src} size={size} sx={{ border: "4px solid #fff", boxShadow: "0 8px 24px rgba(15,23,42,.15)", opacity: busy ? 0.5 : 1 }} />
+        <UserAvatar name={name} src={src} size={size} sx={{ opacity: busy ? 0.5 : 1 }} />
         {busy && <CircularProgress size={32} sx={{ position: "absolute", inset: 0, m: "auto" }} />}
         <Tooltip title={src ? "Şəkli dəyiş" : "Profil şəkli əlavə et"}>
           <IconButton
@@ -52,7 +52,7 @@ export default function PhotoEditor({ name, src, size = 112, sx, onChange }) {
             disabled={busy}
             onClick={() => inputRef.current?.click()}
             aria-label="Profil şəklini dəyiş"
-            sx={{ position: "absolute", right: 0, bottom: 0, bgcolor: "primary.main", color: "primary.contrastText", border: "2px solid #fff", "&:hover": { bgcolor: "primary.dark" } }}
+            sx={{ position: "absolute", right: 0, bottom: 0, bgcolor: "primary.main", color: "primary.contrastText", border: 2, borderColor: "background.default", "&:hover": { bgcolor: "primary.dark" } }}
           >
             <PhotoCameraIcon fontSize="small" />
           </IconButton>

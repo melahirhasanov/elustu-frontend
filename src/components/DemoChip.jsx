@@ -4,7 +4,7 @@ import { Chip, Tooltip } from "@mui/material";
 export default function DemoChip() {
   return (
     <Tooltip title="Bu profil nümunədir, real usta deyil. Sifariş, mesaj və zəng qəbul etmir.">
-      <Chip size="small" label="Nümunə profil" color="info" variant="outlined" sx={{ fontWeight: 700, flexShrink: 0 }} />
+      <Chip size="small" label="Nümunə profil" variant="outlined" sx={{ flexShrink: 0, color: "text.secondary" }} />
     </Tooltip>
   );
 }

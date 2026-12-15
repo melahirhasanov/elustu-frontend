@@ -20,7 +20,7 @@ export default function AdminLogin() {
   return (
     <Container maxWidth="xs" sx={{ py: 8 }}>
       <Card sx={{ p: 4 }}>
-        <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: "#0F172A", color: "#fff", display: "grid", placeItems: "center", mb: 2 }}>
+        <Box sx={{ width: 56, height: 56, borderRadius: 3, bgcolor: "#16211E", color: "#fff", display: "grid", placeItems: "center", mb: 2 }}>
           <AdminPanelSettingsOutlinedIcon />
         </Box>
         <Typography variant="h5">Admin girişi</Typography>
@@ -39,8 +39,8 @@ export default function AdminLogin() {
           {error && <Alert severity="error">{error}</Alert>}
           <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
           <TextField label="Şifrə" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
-          <Button type="submit" variant="contained" size="large" disabled={loading} sx={{ bgcolor: "#0F172A", "&:hover": { bgcolor: "#1E293B" } }}>
-            {loading ? "Daxil olunur..." : "Daxil ol"}
+          <Button type="submit" variant="contained" size="large" disabled={loading} sx={{ bgcolor: "#16211E", "&:hover": { bgcolor: "#2C3835" } }}>
+            {loading ? "Daxil olunur…" : "Daxil ol"}
           </Button>
         </Stack>
       </Card>

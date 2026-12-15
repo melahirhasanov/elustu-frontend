@@ -101,7 +101,7 @@ export default function OrderDialog({ open, master, onClose, initialPosition, in
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} disabled={saving} color="inherit">Ləğv et</Button>
-        <Button onClick={submit} variant="contained" disabled={saving}>{saving ? "Göndərilir..." : "Sifarişi göndər"}</Button>
+        <Button onClick={submit} variant="contained" disabled={saving}>{saving ? "Göndərilir…" : "Sifarişi göndər"}</Button>
       </DialogActions>
     </Dialog>
   );

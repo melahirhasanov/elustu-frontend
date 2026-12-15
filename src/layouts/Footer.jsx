@@ -22,7 +22,7 @@ export default function Footer() {
           <Box>
             <Logo />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: 360 }}>
-              Yaxınlığınızdakı peşəkar ustanı tapın, birbaşa yazışın və işinizi rahat həll edin.
+              Yaxınlıqdakı ustanı xəritədə tapın, saytdan yazın və ya zəng edin.
             </Typography>
           </Box>
           <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>

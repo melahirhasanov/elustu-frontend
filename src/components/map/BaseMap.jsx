@@ -1,5 +1,4 @@
 import { forwardRef } from "react";
-import { useColorScheme } from "@mui/material/styles";
 import Map, { AttributionControl, NavigationControl } from "@vis.gl/react-maplibre";
 import { setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -8,11 +7,11 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 setWorkerUrl(workerUrl);
 import { DEFAULT_VIEW, MAP_STYLE, MAP_STYLE_DARK } from "./mapUtils";
+import useIsDark from "../../hooks/useIsDark";
 
 // Tətbiqin bütün xəritələri üçün ortaq əsas: üslub, idarəetmə düymələri, attribution
 const BaseMap = forwardRef(function BaseMap({ children, initialViewState, controls = true, style, ...props }, ref) {
-  const { mode, systemMode } = useColorScheme();
-  const isDark = (mode === "system" ? systemMode : mode) === "dark";
+  const isDark = useIsDark();
   return (
     <Map
       ref={ref}

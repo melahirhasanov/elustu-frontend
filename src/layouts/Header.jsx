@@ -28,8 +28,8 @@ export function Logo() {
     <Stack component={RouterLink} to="/" direction="row" alignItems="center" spacing={1}
       sx={{ textDecoration: "none", color: "text.primary" }}>
       <BrandMark size={36} />
-      <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: "-0.02em" }}>
-        Əl<Box component="span" sx={{ color: "secondary.main" }}>üstü</Box>
+      <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: "-0.02em" }}>
+        Əlüstü
       </Typography>
     </Stack>
   );
@@ -74,7 +74,7 @@ export default function Header() {
 
   const navLinkSx = (item) => ({
     color: isActive(item) ? "primary.main" : "text.secondary",
-    bgcolor: isActive(item) ? "rgba(15,118,110,.08)" : "transparent",
+    bgcolor: isActive(item) ? "surface.tint" : "transparent",
     fontWeight: 600,
   });
 

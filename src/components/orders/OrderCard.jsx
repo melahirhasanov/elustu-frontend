@@ -113,7 +113,7 @@ export default function OrderCard({ order, role, online, onChanged, onReview }) 
           <Box sx={{ mt: 2 }}>
             {isMaster && (
               <Typography variant="caption" sx={{ display: "block", mb: 1, color: sharing === "denied" ? "error.main" : "text.secondary" }}>
-                {sharing === "denied" ? "Yer icazəsi verilməyib — müştəri sizi xəritədə görə bilmir." : "Yeriniz müştəriyə canlı göndərilir. Çatanda “Çatdım, işə başla” düyməsinə basın."}
+                {sharing === "denied" ? "Yer icazəsi verilməyib, müştəri sizi xəritədə görə bilmir." : "Yeriniz müştəriyə canlı göndərilir. Çatanda “Çatdım, işə başla” düyməsinə basın."}
               </Typography>
             )}
             <LiveTracking order={order} />
@@ -172,7 +172,7 @@ export default function OrderCard({ order, role, online, onChanged, onReview }) 
           <Stack spacing={0.5} sx={{ mb: location ? 2 : 0 }}>
             {(order.history || []).map((h, i) => (
               <Typography key={i} variant="caption" color="text.secondary">
-                {formatDate(h.at)} {formatClock(h.at)} — {STATUS[h.status]?.label} ({h.by === "master" ? "usta" : "müştəri"})
+                {formatDate(h.at)} {formatClock(h.at)}: {STATUS[h.status]?.label} ({h.by === "master" ? "usta" : "müştəri"})
               </Typography>
             ))}
           </Stack>
@@ -193,7 +193,7 @@ export default function OrderCard({ order, role, online, onChanged, onReview }) 
         <DialogTitle>Sifarişi qəbul et</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            <TextField label="Təxmini qiymət (AZN)" type="number" inputProps={{ min: 0 }} value={price} onChange={(e) => setPrice(e.target.value)} helperText="İstəyə görə — sonra da razılaşa bilərsiniz" />
+            <TextField label="Təxmini qiymət (AZN)" type="number" inputProps={{ min: 0 }} value={price} onChange={(e) => setPrice(e.target.value)} helperText="İstəyə görə, sonra da razılaşa bilərsiniz" />
             <TextField label="Müştəriyə qeyd" multiline minRows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="məs. Saat 10-da orada olacağam" />
           </Stack>
         </DialogContent>

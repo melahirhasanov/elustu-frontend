@@ -102,7 +102,7 @@ export default function PostDialog({ open, onClose, onCreated }) {
           </Box>
           <input ref={inputRef} type="file" accept="image/*,video/*" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
           <TextField label="Başlıq" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="məs. Hamam kranının dəyişdirilməsi" />
-          <TextField label="Təsvir" multiline minRows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Nə iş görüldü, nə qədər vaxt çəkdi..." />
+          <TextField label="Təsvir" multiline minRows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Nə iş görüldü, nə qədər vaxt çəkdi…" />
           {uploading && (
             <Box>
               <LinearProgress variant="determinate" value={progress} />

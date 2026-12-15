@@ -13,6 +13,7 @@ import DemoChip from "../DemoChip";
 import UserAvatar from "../UserAvatar";
 import CategoryIcon from "../CategoryIcon";
 import RatingBadge from "../RatingBadge";
+import WorkThumb from "../WorkThumb";
 import CallButton from "../../calls/CallButton";
 import { distanceText, formatDistance } from "./mapUtils";
 import ReviewsSection from "../reviews/ReviewsSection";
@@ -69,6 +70,12 @@ export default function MasterDetail({ master, distance, duration, isRoad, onlin
         <Chip size="small" label={online ? "Onlayn" : "Oflayn"} color={online ? "success" : "default"} variant={online ? "filled" : "outlined"} />
       </Stack>
 
+      {master.works?.length > 0 && (
+        <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 1, mt: 2 }}>
+          {master.works.map((w) => <WorkThumb key={w.media} work={w} width={120} height={90} />)}
+        </Box>
+      )}
+
       {master.bio && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 2, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
           {master.bio}
@@ -112,8 +119,8 @@ export function MasterRow({ master, distance, duration, online, selected, onClic
       sx={{
         display: "flex", gap: 1.5, alignItems: "center", px: 2, py: 1.5, cursor: "pointer",
         borderBottom: 1, borderColor: "divider",
-        bgcolor: selected ? "rgba(15,118,110,.08)" : "transparent",
-        "&:hover": { bgcolor: "rgba(15,118,110,.05)" },
+        bgcolor: selected ? "surface.tint" : "transparent",
+        "&:hover": { bgcolor: "action.hover" },
       }}
     >
       <Badge overlap="circular" variant="dot" invisible={!online} color="success" anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>

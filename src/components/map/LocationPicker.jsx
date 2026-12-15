@@ -30,10 +30,10 @@ export default function LocationPicker({ value, onChange, height = 280, label })
     <Box>
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
         <Typography variant="body2" color="text.secondary">
-          {label || (value ? "Yer seçildi — dəqiqləşdirmək üçün pin-i sürüşdürün" : "Xəritəyə klikləyərək yeri seçin")}
+          {label || (value ? "Yer seçildi. Dəqiqləşdirmək üçün nişanı sürüşdürün" : "Xəritəyə klikləyərək yeri seçin")}
         </Typography>
         <Button size="small" startIcon={<MyLocationIcon />} onClick={useMyLocation} disabled={locating}>
-          {locating ? "Təyin edilir..." : "Mənim yerim"}
+          {locating ? "Təyin edilir…" : "Mənim yerim"}
         </Button>
       </Stack>
       <Box sx={{ height, borderRadius: 3, overflow: "hidden", border: 2, borderColor: value ? "primary.main" : "divider" }}>
@@ -51,7 +51,7 @@ export default function LocationPicker({ value, onChange, height = 280, label })
               draggable
               onDragEnd={(e) => onChange([e.lngLat.lat, e.lngLat.lng])}
             >
-              <PlaceIcon sx={{ fontSize: 46, color: "secondary.main", filter: "drop-shadow(0 3px 4px rgba(0,0,0,.35))", cursor: "grab" }} />
+              <PlaceIcon sx={{ fontSize: 46, color: "primary.main", filter: "drop-shadow(0 3px 4px rgba(0,0,0,.35))", cursor: "grab" }} />
             </Marker>
           )}
         </BaseMap>

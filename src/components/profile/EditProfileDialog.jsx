@@ -89,7 +89,7 @@ export default function EditProfileDialog({ open, master, onClose, onSaved }) {
               value={form.bio}
               onChange={set("bio")}
               inputProps={{ maxLength: 600 }}
-              helperText={`${form.bio.length}/600 — hansı işləri görürsünüz, hansı ərazilərə gedirsiniz`}
+              helperText={`${form.bio.length}/600. Hansı işləri görürsünüz, hansı ərazilərə gedirsiniz?`}
             />
           </Grid>
           <Grid item xs={12}>
@@ -101,7 +101,7 @@ export default function EditProfileDialog({ open, master, onClose, onSaved }) {
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button onClick={onClose} disabled={saving} color="inherit">Ləğv et</Button>
         <Button onClick={save} variant="contained" disabled={saving}>
-          {saving ? "Saxlanılır..." : "Yadda saxla"}
+          {saving ? "Saxlanılır…" : "Yadda saxla"}
         </Button>
       </DialogActions>
     </Dialog>

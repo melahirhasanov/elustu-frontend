@@ -27,7 +27,7 @@ export default function AuthShell({ title, subtitle, children, maxWidth = "md", 
               justifyContent: "center",
               p: 4,
               color: "#fff",
-              background: "linear-gradient(160deg, #0F766E 0%, #115E59 100%)",
+              bgcolor: "surface.brand",
             }}
           >
             <Typography variant="h5" sx={{ mb: 3 }}>Əlüstü ilə işiniz asanlaşır</Typography>

@@ -6,7 +6,8 @@ import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import SensorsIcon from "@mui/icons-material/Sensors";
 import socketService from "../../api/socket";
 import BaseMap from "../map/BaseMap";
-import { boundsOf, distanceKm, formatDistance } from "../map/mapUtils";
+import { MAP_LINE, MAP_LINE_DARK, boundsOf, distanceKm, formatDistance } from "../map/mapUtils";
+import useIsDark from "../../hooks/useIsDark";
 
 const CITY_SPEED_KMH = 28; // şəhər içi orta sürət — təxmini çatma vaxtı üçün
 const ROAD_FACTOR = 1.3; // düz xətt → yol məsafəsi təxmini əmsalı
@@ -39,6 +40,7 @@ function useSmoothPosition(target) {
  * Ustanın yeri "order_location" socket hadisəsi ilə yenilənir.
  */
 export default function LiveTracking({ order, height = 240 }) {
+  const isDark = useIsDark();
   const mapRef = useRef(null);
   const home = order.location?.coordinates?.length === 2 ? [order.location.coordinates[1], order.location.coordinates[0]] : null;
   const initial = order.tracking?.lat != null ? [order.tracking.lat, order.tracking.lng] : null;
@@ -98,12 +100,12 @@ export default function LiveTracking({ order, height = 240 }) {
         <BaseMap ref={mapRef} controls={false} initialViewState={home ? { latitude: home[0], longitude: home[1], zoom: 13 } : undefined}>
           {line && (
             <Source id={`track-${order._id}`} type="geojson" data={line}>
-              <Layer id={`track-line-${order._id}`} type="line" paint={{ "line-color": "#0F766E", "line-width": 3, "line-dasharray": [2, 1.5] }} />
+              <Layer id={`track-line-${order._id}`} type="line" paint={{ "line-color": isDark ? MAP_LINE_DARK : MAP_LINE, "line-width": 3, "line-dasharray": [2, 1.5] }} />
             </Source>
           )}
           {home && (
             <Marker latitude={home[0]} longitude={home[1]} anchor="center">
-              <Box sx={{ width: 34, height: 34, borderRadius: "50%", bgcolor: "#0F172A", color: "#fff", display: "grid", placeItems: "center", border: "3px solid #fff", boxShadow: "0 3px 10px rgba(0,0,0,.3)" }}>
+              <Box sx={{ width: 34, height: 34, borderRadius: "50%", bgcolor: "#16211E", color: "#fff", display: "grid", placeItems: "center", border: "3px solid #fff", boxShadow: "0 3px 10px rgba(0,0,0,.3)" }}>
                 <HomeRoundedIcon sx={{ fontSize: 18 }} />
               </Box>
             </Marker>
@@ -111,9 +113,9 @@ export default function LiveTracking({ order, height = 240 }) {
           {car && (
             <Marker latitude={car[0]} longitude={car[1]} anchor="center">
               <Box sx={{
-                width: 40, height: 40, borderRadius: "50%", bgcolor: "secondary.main", color: "#422006", display: "grid", placeItems: "center",
-                border: "3px solid #fff", boxShadow: "0 0 0 0 rgba(245,158,11,.6)", animation: "carPulse 1.8s infinite",
-                "@keyframes carPulse": { "0%": { boxShadow: "0 0 0 0 rgba(245,158,11,.55)" }, "100%": { boxShadow: "0 0 0 16px rgba(245,158,11,0)" } },
+                width: 40, height: 40, borderRadius: "50%", bgcolor: "secondary.main", color: "#16211E", display: "grid", placeItems: "center",
+                border: "3px solid #fff", boxShadow: "0 0 0 0 rgba(255,194,26,.6)", animation: "carPulse 1.8s infinite",
+                "@keyframes carPulse": { "0%": { boxShadow: "0 0 0 0 rgba(255,194,26,.55)" }, "100%": { boxShadow: "0 0 0 16px rgba(255,194,26,0)" } },
               }}>
                 <DirectionsCarFilledIcon sx={{ fontSize: 22 }} />
               </Box>

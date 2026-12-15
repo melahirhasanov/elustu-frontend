@@ -89,14 +89,14 @@ export default function Register() {
         value={role}
         onChange={(_, v) => setParams(v === "master" ? { rol: "usta" } : {}, { replace: true })}
         variant="fullWidth"
-        sx={{ mb: 3, bgcolor: "surface.subtle", borderRadius: 2.5, p: 0.5, minHeight: 0, "& .MuiTabs-indicator": { display: "none" } }}
+        sx={{ mb: 3, bgcolor: "surface.subtle", borderRadius: 3, p: 0.5, minHeight: 0, "& .MuiTabs-indicator": { display: "none" } }}
       >
         {[["customer", "Müştəriyəm"], ["master", "Ustayam"]].map(([value, label]) => (
-          <Tab key={value} value={value} label={label} sx={{ minHeight: 40, borderRadius: 2, "&.Mui-selected": { bgcolor: "background.paper", boxShadow: "0 1px 3px rgba(15,23,42,.1)" } }} />
+          <Tab key={value} value={value} label={label} sx={{ minHeight: 40, borderRadius: 2, "&.Mui-selected": { bgcolor: "background.paper", boxShadow: "0 1px 3px rgba(16,28,24,.1)" } }} />
         ))}
       </Tabs>
 
-      <Stack component="form" spacing={2} onSubmit={submit} noValidate>
+      <Stack component="form" spacing={2} useFlexGap onSubmit={submit} noValidate>
         {shownError && <Alert severity="error">{shownError}</Alert>}
 
         <Grid container spacing={2}>
@@ -150,7 +150,7 @@ export default function Register() {
         </Grid>
 
         <Button type="submit" variant="contained" size="large" disabled={loading}>
-          {loading ? "Gözləyin..." : role === "master" ? "Usta kimi qeydiyyatdan keç" : "Qeydiyyatdan keç"}
+          {loading ? "Gözləyin…" : role === "master" ? "Usta kimi qeydiyyatdan keç" : "Qeydiyyatdan keç"}
         </Button>
         <Typography variant="body2" color="text.secondary" textAlign="center">
           Artıq hesabınız var?{" "}

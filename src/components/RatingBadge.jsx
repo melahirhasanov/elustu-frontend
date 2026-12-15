@@ -12,7 +12,7 @@ export default function RatingBadge({ master, size = "small", showCount = true }
   }
   return (
     <Stack direction="row" spacing={0.5} alignItems="center">
-      <StarRoundedIcon sx={{ color: "secondary.main", fontSize: size === "small" ? 18 : 22 }} />
+      <StarRoundedIcon sx={{ color: "surface.star", fontSize: size === "small" ? 18 : 22 }} />
       <Typography variant={size === "small" ? "body2" : "subtitle1"} sx={{ fontWeight: 700 }}>
         {master.ratingAvg.toFixed(1)}
       </Typography>
@@ -26,5 +26,5 @@ export default function RatingBadge({ master, size = "small", showCount = true }
 }
 
 export function Stars({ value, size = "small" }) {
-  return <Rating value={value} readOnly size={size} precision={0.5} icon={<StarRoundedIcon fontSize="inherit" />} emptyIcon={<StarRoundedIcon fontSize="inherit" />} sx={{ color: "secondary.main" }} />;
+  return <Rating value={value} readOnly size={size} precision={0.5} icon={<StarRoundedIcon fontSize="inherit" />} emptyIcon={<StarRoundedIcon fontSize="inherit" />} sx={{ color: "surface.star" }} />;
 }

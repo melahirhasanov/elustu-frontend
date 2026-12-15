@@ -39,10 +39,10 @@ export default function Login() {
         value={role}
         onChange={(_, v) => setParams(v === "master" ? { rol: "usta" } : {}, { replace: true })}
         variant="fullWidth"
-        sx={{ mb: 3, bgcolor: "surface.subtle", borderRadius: 2.5, p: 0.5, minHeight: 0, "& .MuiTabs-indicator": { display: "none" } }}
+        sx={{ mb: 3, bgcolor: "surface.subtle", borderRadius: 3, p: 0.5, minHeight: 0, "& .MuiTabs-indicator": { display: "none" } }}
       >
         {[["customer", "Müştəri"], ["master", "Usta"]].map(([value, label]) => (
-          <Tab key={value} value={value} label={label} sx={{ minHeight: 40, borderRadius: 2, "&.Mui-selected": { bgcolor: "background.paper", boxShadow: "0 1px 3px rgba(15,23,42,.1)" } }} />
+          <Tab key={value} value={value} label={label} sx={{ minHeight: 40, borderRadius: 2, "&.Mui-selected": { bgcolor: "background.paper", boxShadow: "0 1px 3px rgba(16,28,24,.1)" } }} />
         ))}
       </Tabs>
 
@@ -70,7 +70,7 @@ export default function Login() {
           Şifrəni unutmusunuz?
         </Link>
         <Button type="submit" variant="contained" size="large" disabled={loading}>
-          {loading ? "Daxil olunur..." : "Daxil ol"}
+          {loading ? "Daxil olunur…" : "Daxil ol"}
         </Button>
         <Typography variant="body2" color="text.secondary" textAlign="center">
           Hesabınız yoxdur?{" "}

@@ -23,14 +23,21 @@ export default function ReviewsSection({ masterId, compact = false }) {
   if (!data) return <Skeleton variant="rounded" height={compact ? 90 : 160} />;
 
   const { summary, reviews } = data;
+  if (!summary.count) {
+    return (
+      <Typography variant={compact ? "body2" : "body1"} color="text.secondary">
+        Hələ rəy yoxdur. Rəyi yalnız işi tamamlanmış müştəri yaza bilər.
+      </Typography>
+    );
+  }
   const shown = compact ? reviews.slice(0, 3) : showAll ? reviews : reviews.slice(0, 5);
 
   return (
     <Box>
       <Stack direction="row" spacing={2.5} alignItems="center">
         <Box sx={{ textAlign: "center", minWidth: 84 }}>
-          <Typography sx={{ fontSize: compact ? 32 : 40, fontWeight: 800, lineHeight: 1 }}>
-            {summary.count ? summary.average.toFixed(1) : "—"}
+          <Typography sx={{ fontSize: compact ? 32 : 40, fontWeight: 700, lineHeight: 1 }}>
+            {summary.average.toFixed(1)}
           </Typography>
           <Stars value={summary.average} />
           <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
@@ -47,7 +54,7 @@ export default function ReviewsSection({ masterId, compact = false }) {
                 <LinearProgress
                   variant="determinate"
                   value={pct}
-                  sx={{ flex: 1, height: 7, borderRadius: 4, bgcolor: "surface.subtle", "& .MuiLinearProgress-bar": { bgcolor: "secondary.main", borderRadius: 4 } }}
+                  sx={{ flex: 1, height: 7, borderRadius: 4, bgcolor: "surface.subtle", "& .MuiLinearProgress-bar": { bgcolor: "surface.star", borderRadius: 4 } }}
                 />
                 <Typography variant="caption" color="text.secondary" sx={{ width: 22, textAlign: "right" }}>{n}</Typography>
               </Stack>
@@ -62,13 +69,11 @@ export default function ReviewsSection({ masterId, compact = false }) {
       <Collapse in={showHow}>
         <Box sx={{ p: 1.5, bgcolor: "surface.subtle", borderRadius: 2, mt: 0.5 }}>
           <Typography variant="body2" color="text.secondary">
-            Reytinq yalnız <b>tamamlanmış sifarişlərdən</b> sonra həmin sifarişin müştərisinin yazdığı rəylərdən hesablanır —
+            Reytinq yalnız <b>tamamlanmış sifarişlərdən</b> sonra həmin sifarişin müştərisinin yazdığı rəylərdən hesablanır,
             hər sifarişə bir rəy. Heç bir gizli əmsal və ya pullu yüksəltmə yoxdur, sadə ortadır:
           </Typography>
           <Typography variant="body2" sx={{ mt: 1, fontFamily: "monospace" }}>
-            {summary.count
-              ? `${summary.sum} ulduz ÷ ${summary.count} rəy = ${summary.average.toFixed(1)}`
-              : "Hələ rəy yoxdur — usta “Yeni usta” kimi göstərilir"}
+            {`${summary.sum} ulduz ÷ ${summary.count} rəy = ${summary.average.toFixed(1)}`}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
             Tamamlanmış sifariş: {summary.completedOrders} · Rəy yazılan: {summary.count}
@@ -100,11 +105,6 @@ export default function ReviewsSection({ masterId, compact = false }) {
         <Button size="small" onClick={() => setShowAll((v) => !v)} sx={{ mt: 1 }}>
           {showAll ? "Daha az göstər" : `Bütün rəylər (${reviews.length})`}
         </Button>
-      )}
-      {summary.count === 0 && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          Hələ rəy yoxdur. Rəylər yalnız tamamlanmış sifarişlərdən sonra yazılır.
-        </Typography>
       )}
     </Box>
   );

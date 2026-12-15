@@ -46,7 +46,7 @@ export function AdminPosts() {
   return (
     <Box>
       <Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
-        <SearchField value={q} onChange={setQ} placeholder="Başlıq və ya təsvir..." />
+        <SearchField value={q} onChange={setQ} placeholder="Başlıq və ya təsvir…" />
         <TextField select size="small" label="Növ" value={demo} onChange={(e) => setDemo(e.target.value)} sx={{ maxWidth: 190 }}>
           <MenuItem value="0">Nümunəsiz</MenuItem>
           <MenuItem value="1">Nümunələrlə</MenuItem>

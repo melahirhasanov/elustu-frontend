@@ -127,7 +127,7 @@ export default function AdminMasters() {
   return (
     <Box>
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2 }}>
-        <SearchField value={q} onChange={setQ} placeholder="Ad, email, telefon, şəhər..." />
+        <SearchField value={q} onChange={setQ} placeholder="Ad, email, telefon, şəhər…" />
         <TextField select size="small" label="Növ" value={type} onChange={(e) => setType(e.target.value)} sx={{ maxWidth: { sm: 170 } }}>
           <MenuItem value="real">Real ustalar</MenuItem>
           <MenuItem value="demo">Nümunələr</MenuItem>

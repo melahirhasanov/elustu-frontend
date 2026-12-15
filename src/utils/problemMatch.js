@@ -8,6 +8,9 @@ const CYRILLIC = {
   ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ә: "e", ө: "o", ү: "u", ғ: "g", һ: "h", ҹ: "c", ј: "y",
 };
 
+// Axtarış iki hərfdən sonra başlayır
+export const isTyping = (text) => text.trim().length >= 2;
+
 // "Kombi işləmir", "kombi islemir" və "КОМБИ" eyni nəticə versin deyə mətn sadələşdirilir
 export function normalize(text) {
   return String(text || "")

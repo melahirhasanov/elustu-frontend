@@ -1,7 +1,7 @@
 import { Avatar } from "@mui/material";
 
 // Adın baş hərflərindən avatar; rəng addan sabit seçilir ki, eyni adam həmişə eyni rəngdə görünsün
-const COLORS = ["#0F766E", "#0369A1", "#7C3AED", "#B45309", "#BE185D", "#15803D", "#4338CA", "#9F1239"];
+const COLORS = ["#0B4F45", "#2B5D7D", "#7A4B1E", "#8A3B32", "#4A5B2A", "#4F4A45", "#1F6B5C", "#6B3A52"];
 
 export function initials(name = "") {
   const parts = name.trim().split(/\s+/).filter(Boolean);

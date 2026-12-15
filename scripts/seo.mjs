@@ -1,7 +1,7 @@
 // Build sonrası: hər xidmət üçün öz başlığı və mətni olan statik HTML, sitemap.xml və robots.txt.
 // Axtarış robotu JavaScript-i işlətməsə belə səhifənin nə haqqında olduğunu görür; React açılanda məzmunu əvəz edir.
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SERVICES, SITE_URL } from "../src/constants/seo.js";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SERVICES, SITE_URL, lowerName } from "../src/constants/seo.js";
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const template = readFileSync("dist/index.html", "utf8");
@@ -33,8 +33,8 @@ for (const s of SERVICES) {
   const short = s.name.replace(/\s*\(.*?\)/, "");
   page(`/xidmetler/${s.slug}`, s.title, s.description,
     `<h1>${esc(short)} Bakıda</h1><p>${esc(s.description)}</p>` +
-    `<p><a href="/tap?xidmet=${encodeURIComponent(s.name)}">Yaxınlıqdakı ${esc(short.toLowerCase())} tap</a></p>` +
-    (s.problems.length ? `<h2>Hansı işlər üçün ${esc(short.toLowerCase())} çağırılır?</h2><ul>${s.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "") +
+    `<p><a href="/tap?xidmet=${encodeURIComponent(s.name)}">Yaxınlıqdakı ${esc(lowerName(short))} tap</a></p>` +
+    (s.problems.length ? `<h2>Hansı işlər üçün ${esc(lowerName(short))} çağırılır?</h2><ul>${s.problems.map((p) => `<li><a href="/tap?${esc(new URLSearchParams({ xidmet: s.name, problem: p }).toString())}">${esc(p)}</a></li>`).join("")}</ul>` : "") +
     `<h2>Digər xidmətlər</h2><p>${popular.filter((x) => x.slug !== s.slug).map(link).join(" · ")}</p>`);
 }
 

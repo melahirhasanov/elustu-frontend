@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
+import api from "../api/client";
 import socketService from "../api/socket";
 import { startRingback, startRingtone } from "./tones";
 import CallOverlay from "./CallOverlay";
@@ -10,6 +11,14 @@ export const useCall = () => useContext(CallContext);
 
 const ICE_SERVERS = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
 const RING_TIMEOUT_MS = 35000;
+
+// getUserMedia xətasının real səbəbi (icazə, mikrofonun olmaması, başqa proqramda məşğul olması)
+const callErrorText = (e) => {
+  if (e?.name === "NotAllowedError") return "Mikrofona icazə verilmədi";
+  if (e?.name === "NotFoundError") return "Mikrofon tapılmadı";
+  if (e?.name === "NotReadableError") return "Mikrofon başqa proqramda istifadə olunur";
+  return "Zəng alınmadı, yenidən cəhd edin";
+};
 
 // Brauzer daxilində səsli zəng (WebRTC). Siqnallar socket ilə, səs birbaşa brauzerlər arasında.
 // Telefon nömrəsi heç bir mərhələdə istifadə olunmur.
@@ -26,6 +35,7 @@ export default function CallProvider({ children }) {
   const offerRef = useRef(null);
   const stopToneRef = useRef(null);
   const timeoutRef = useRef(null);
+  const iceServersRef = useRef(ICE_SERVERS);
 
   const update = useCallback((patch) => {
     callRef.current = patch === null ? null : { ...(callRef.current || {}), ...patch };
@@ -65,7 +75,7 @@ export default function CallProvider({ children }) {
 
   const createPeer = useCallback(
     (peerId, callId) => {
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      const pc = new RTCPeerConnection({ iceServers: iceServersRef.current });
       pc.onicecandidate = (e) => {
         if (e.candidate) socketService.emit("call:ice", { to: peerId, candidate: e.candidate, callId });
       };
@@ -88,8 +98,13 @@ export default function CallProvider({ children }) {
     [finish, update]
   );
 
-  const getMic = async () => {
+  // İcazə pəncərəsi açıq ikən zəng bitibsə null qaytarır və mikrofonu bağlayır
+  const getMic = async (callId) => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (callRef.current?.id !== callId || callRef.current.state === "ended") {
+      stream.getTracks().forEach((t) => t.stop());
+      return null;
+    }
     localStreamRef.current = stream;
     return stream;
   };
@@ -112,7 +127,8 @@ export default function CallProvider({ children }) {
       const callId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       update({ id: callId, peerId, peerName, direction: "outgoing", state: "calling", muted: false });
       try {
-        const stream = await getMic();
+        const stream = await getMic(callId);
+        if (!stream) return;
         const pc = createPeer(peerId, callId);
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
         const offer = await pc.createOffer();
@@ -125,8 +141,8 @@ export default function CallProvider({ children }) {
             finish("Cavab verilmədi");
           }
         }, RING_TIMEOUT_MS);
-      } catch {
-        finish("Mikrofona icazə verilmədi");
+      } catch (e) {
+        if (callRef.current?.id === callId && callRef.current.state !== "ended") finish(callErrorText(e));
       }
     },
     [createPeer, finish, update]
@@ -138,7 +154,8 @@ export default function CallProvider({ children }) {
     stopTone();
     update({ state: "connecting" });
     try {
-      const stream = await getMic();
+      const stream = await getMic(c.id);
+      if (!stream) return;
       const pc = createPeer(c.peerId, c.id);
       stream.getTracks().forEach((t) => pc.addTrack(t, stream));
       await pc.setRemoteDescription(offerRef.current);
@@ -146,9 +163,10 @@ export default function CallProvider({ children }) {
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       socketService.emit("call:answer", { to: c.peerId, sdp: answer, callId: c.id });
-    } catch {
+    } catch (e) {
+      if (callRef.current?.id !== c.id || callRef.current.state === "ended") return;
       socketService.emit("call:end", { to: c.peerId, callId: c.id });
-      finish("Mikrofona icazə verilmədi");
+      finish(callErrorText(e));
     }
   }, [createPeer, finish, update]);
 
@@ -172,6 +190,19 @@ export default function CallProvider({ children }) {
     localStreamRef.current?.getAudioTracks().forEach((t) => (t.enabled = !muted));
     update({ muted });
   }, [update]);
+
+  // Serverdə TURN qurulubsa əlavə et; sorğu alınmasa zəng yalnız STUN ilə işləyir
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    api
+      .get("/api/calls/ice-servers")
+      .then(({ data }) => active && (iceServersRef.current = [...ICE_SERVERS, ...(data.iceServers || [])]))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   // Socket siqnalları
   useEffect(() => {

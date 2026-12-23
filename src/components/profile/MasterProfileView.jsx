@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
-import { Box, Button, Container, FormControlLabel, Skeleton, Stack, Switch, Typography } from "@mui/material";
+import { Box, Button, Container, FormControlLabel, Skeleton, Snackbar, Stack, Switch, Typography } from "@mui/material";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import WorkHistoryOutlinedIcon from "@mui/icons-material/WorkHistoryOutlined";
@@ -15,7 +15,7 @@ import CallButton from "../../calls/CallButton";
 import OrderDialog from "../orders/OrderDialog";
 import useOnlineIds from "../../hooks/useOnlineIds";
 import ComplaintDialog from "../complaints/ComplaintDialog";
-import api from "../../api/client";
+import api, { errorMessage } from "../../api/client";
 import DemoChip from "../DemoChip";
 import PhotoEditor from "./PhotoEditor";
 import UserAvatar from "../UserAvatar";
@@ -66,6 +66,8 @@ export default function MasterProfileView({ master, isOwner, onEdit, onPhotoChan
   };
   const [posts, setPosts] = useState(null);
   const [likes, setLikes] = useState({});
+  const [likeError, setLikeError] = useState("");
+  const likePending = useRef(new Set());
   const fullName = `${master.name} ${master.surname}`;
   const position = masterLatLng(master);
 
@@ -91,12 +93,20 @@ export default function MasterProfileView({ master, isOwner, onEdit, onPhotoChan
   };
 
   const toggleLike = async (postId) => {
-    if (!user) return navigate("/giris");
+    if (!user) return navigate("/giris", { state: { from: location.pathname } });
+    if (likePending.current.has(postId)) return;
+    likePending.current.add(postId);
+    // Ürək dərhal dəyişir (server oyanana qədər 20 saniyə çəkə bilər), xəta olsa geri qayıdır
+    const before = likes[postId] || { count: 0, liked: false };
+    setLikes((prev) => ({ ...prev, [postId]: { count: Math.max(0, before.count + (before.liked ? -1 : 1)), liked: !before.liked } }));
     try {
       const { data } = await api.post(`/api/post/${postId}/like`);
       setLikes((prev) => ({ ...prev, [postId]: { count: data.likesCount, liked: data.liked } }));
-    } catch {
-      /* şəbəkə xətası — vəziyyət dəyişmir */
+    } catch (e) {
+      setLikes((prev) => ({ ...prev, [postId]: before }));
+      setLikeError(e.response ? errorMessage(e, "Bəyənmə yadda saxlanmadı") : "Serverlə bağlantı yoxdur, yenidən cəhd edin");
+    } finally {
+      likePending.current.delete(postId);
     }
   };
 
@@ -227,6 +237,7 @@ export default function MasterProfileView({ master, isOwner, onEdit, onPhotoChan
           <ReviewsSection masterId={master._id} />
         </Section>
       </Box>
+      <Snackbar open={Boolean(likeError)} autoHideDuration={3500} onClose={() => setLikeError("")} message={likeError} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />
       {!isOwner && <OrderDialog open={orderOpen} master={master} onClose={() => setOrderOpen(false)} />}
       {!isOwner && user && <ComplaintDialog open={complaintOpen} onClose={() => setComplaintOpen(false)} masterId={master._id} targetName={fullName} />}
     </Container>
